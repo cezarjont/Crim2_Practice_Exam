@@ -13,22 +13,25 @@
         .setup-box { background: #eef2f3; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #d1d8e0; }
         input[type="password"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-top: 5px; box-sizing: border-box; }
         
-        /* Coverage Buttons */
         .coverage-label { font-weight: bold; font-size: 0.9rem; margin-bottom: 10px; display: block; color: var(--primary); }
-        .coverage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 20px; }
-        .topic-btn { padding: 10px; border: 2px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: bold; transition: 0.2s; }
-        .topic-btn.active { border-color: var(--accent); background: #ebf5fb; color: var(--accent); }
-
-        .question-area { background: #fff9e6; border-left: 5px solid #f39c12; padding: 20px; border-radius: 8px; margin-bottom: 20px; min-height: 80px; position: relative; }
-        .question-label { font-weight: bold; color: #d35400; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 5px; display: block; }
-        #questionText { font-size: 1.1rem; font-weight: 500; }
-
-        textarea { width: 100%; height: 180px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; resize: none; font-size: 1rem; margin-bottom: 20px; box-sizing: border-box; }
+        .coverage-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 15px; }
         
-        /* Action Buttons */
+        /* Chapter Sub-menu */
+        #chapterContainer { display: none; background: #f9f9f9; padding: 15px; border-radius: 8px; border: 1px dashed #ccc; margin-bottom: 20px; animation: fadeIn 0.3s ease; }
+        .chapter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+
+        .topic-btn, .chapter-btn { padding: 10px; border: 2px solid #ddd; background: white; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-weight: bold; transition: 0.2s; }
+        .topic-btn.active, .chapter-btn.active { border-color: var(--accent); background: #ebf5fb; color: var(--accent); }
+
+        .question-area { background: #fff9e6; border-left: 5px solid #f39c12; padding: 20px; border-radius: 8px; margin-bottom: 20px; min-height: 80px; }
+        .question-label { font-weight: bold; color: #d35400; text-transform: uppercase; font-size: 0.75rem; margin-bottom: 5px; display: block; }
+        #questionText { font-size: 1.05rem; font-weight: 500; }
+
+        textarea { width: 100%; height: 160px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; resize: none; font-size: 1rem; margin-bottom: 20px; box-sizing: border-box; }
+        
         .btn-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 10px; }
         .btn-full { grid-column: span 2; }
-        button { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 0.95rem; transition: 0.3s; }
+        button { padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 0.9rem; transition: 0.3s; }
         
         .btn-generate { background: #27ae60; color: white; }
         .btn-grade { background: var(--accent); color: white; }
@@ -37,8 +40,9 @@
         
         button:disabled { background: #bdc3c7; cursor: not-allowed; opacity: 0.7; }
 
-        #feedback { margin-top: 30px; padding: 25px; border-radius: 8px; background: #fff; border: 1px solid #eee; display: none; white-space: pre-wrap; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
-        .loading-spinner { font-style: italic; color: #7f8c8d; text-align: center; display: block; }
+        #feedback { margin-top: 30px; padding: 25px; border-radius: 8px; background: #fff; border: 1px solid #eee; display: none; white-space: pre-wrap; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); font-size: 0.95rem; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     </style>
 </head>
 <body>
@@ -51,21 +55,26 @@
         <input type="password" id="apiKey" placeholder="Paste your API key here...">
     </div>
 
-    <span class="coverage-label">Select Coverage Topic:</span>
+    <span class="coverage-label">Select Title:</span>
     <div class="coverage-grid">
-        <button class="topic-btn active" onclick="setTopic(this, 'Titles 1 to 4 (Mixed)')">Mixed Coverage</button>
-        <button class="topic-btn" onclick="setTopic(this, 'Title 1 (Crimes Against National Security)')">Title 1</button>
-        <button class="topic-btn" onclick="setTopic(this, 'Title 2 (Crimes Against Fundamental Laws)')">Title 2</button>
-        <button class="topic-btn" onclick="setTopic(this, 'Title 3 (Crimes Against Public Order)')">Title 3</button>
-        <button class="topic-btn" onclick="setTopic(this, 'Title 4 (Falsification Art 171-173 & Perjury Art 180-184)')">Title 4 (Selected)</button>
+        <button class="topic-btn active" onclick="selectTitle(this, 'Mixed')">Mixed Titles</button>
+        <button class="topic-btn" onclick="selectTitle(this, 'Title 1')">Title 1</button>
+        <button class="topic-btn" onclick="selectTitle(this, 'Title 2')">Title 2</button>
+        <button class="topic-btn" onclick="selectTitle(this, 'Title 3')">Title 3</button>
+        <button class="topic-btn" onclick="selectTitle(this, 'Title 4')">Title 4</button>
+    </div>
+
+    <div id="chapterContainer">
+        <span class="coverage-label">Select Chapter:</span>
+        <div id="chapterGrid" class="chapter-grid"></div>
     </div>
 
     <div class="question-area">
-        <span class="question-label" id="activeTopicLabel">Active Topic: Titles 1 to 4 (Mixed)</span>
-        <div id="questionText">Select a topic and click "Generate Question" to start.</div>
+        <span class="question-label" id="activeTopicLabel">Target: Mixed Coverage</span>
+        <div id="questionText">Select a topic above then click "Generate Question".</div>
     </div>
 
-    <textarea id="userAnswer" placeholder="Type your ALAC (Answer, Law, Analysis, Conclusion) response here..."></textarea>
+    <textarea id="userAnswer" placeholder="Type your ALAC response here..."></textarea>
 
     <div class="btn-group">
         <button id="genBtn" class="btn-generate btn-full" onclick="getNewQuestion()">Generate Question</button>
@@ -79,18 +88,53 @@
 
 <script>
 const MODEL = "gemini-3-flash-preview"; 
-let currentTopic = "Titles 1 to 4 (Mixed)";
+let currentTitle = "Mixed";
+let currentChapter = "All Chapters";
 
-function setTopic(btn, topic) {
+const chapters = {
+    "Title 1": ["Chapter 1: National Security", "Chapter 2: Piracy"],
+    "Title 2": ["Chapter 1: Detention/Expulsion", "Chapter 2: Dwellings", "Chapter 3: Peaceful Meetings", "Chapter 4: Religious Worship"],
+    "Title 3": ["Chapter 1: Rebellion/Sedition", "Chapter 2: Popular Representation", "Chapter 3: Illegal Assemblies", "Chapter 4: Assault/Resistance", "Chapter 5: Public Disorders", "Chapter 6: Evasion of Sentence", "Chapter 7: Quasi-Recidivism"],
+    "Title 4": ["Chapter: Falsification (Art 171-173)", "Chapter: Perjury (Art 180-184)"]
+};
+
+function selectTitle(btn, title) {
     document.querySelectorAll('.topic-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
-    currentTopic = topic;
-    document.getElementById('activeTopicLabel').innerText = "Active Topic: " + topic;
+    currentTitle = title;
+    currentChapter = "All Chapters";
+    
+    const container = document.getElementById('chapterContainer');
+    const grid = document.getElementById('chapterGrid');
+    
+    if (title === 'Mixed') {
+        container.style.display = 'none';
+        updateLabel();
+    } else {
+        container.style.display = 'block';
+        grid.innerHTML = `<button class="chapter-btn active" onclick="selectChapter(this, 'All Chapters')">All ${title} Chapters</button>`;
+        chapters[title].forEach(ch => {
+            grid.innerHTML += `<button class="chapter-btn" onclick="selectChapter(this, '${ch}')">${ch}</button>`;
+        });
+        updateLabel();
+    }
+}
+
+function selectChapter(btn, ch) {
+    document.querySelectorAll('.chapter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentChapter = ch;
+    updateLabel();
+}
+
+function updateLabel() {
+    const label = currentTitle === "Mixed" ? "Mixed Titles 1-4" : `${currentTitle} > ${currentChapter}`;
+    document.getElementById('activeTopicLabel').innerText = "Target: " + label;
 }
 
 async function callGemini(promptText) {
     const key = document.getElementById('apiKey').value.trim();
-    if (!key) { alert("Please enter an API Key first."); return null; }
+    if (!key) { alert("API Key required."); return null; }
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`;
     try {
         const response = await fetch(url, {
@@ -99,98 +143,54 @@ async function callGemini(promptText) {
             body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
         });
         const data = await response.json();
-        if (!response.ok) throw new Error(data.error.message);
         return data.candidates[0].content.parts[0].text;
-    } catch (e) {
-        alert("Error: " + e.message);
-        return null;
-    }
+    } catch (e) { alert("Error: " + e.message); return null; }
 }
 
 async function getNewQuestion() {
-    const genBtn = document.getElementById('genBtn');
     const qText = document.getElementById('questionText');
-    const gradeBtn = document.getElementById('gradeBtn');
-    const hintBtn = document.getElementById('hintBtn');
-    const passBtn = document.getElementById('passBtn');
+    document.getElementById('genBtn').disabled = true;
+    qText.innerHTML = "<i>Drafting scenario...</i>";
     
-    genBtn.disabled = true;
-    qText.innerHTML = "<i>Consulting the Revised Penal Code...</i>";
-    
-    const prompt = `Act as a Law Professor. Generate ONE challenging situational bar exam question.
-    SCOPE: Revised Penal Code of the Philippines, Book 2.
-    SPECIFIC TOPIC: ${currentTopic}. 
-    Ensure situational complexity. Output ONLY the question text.`;
+    const scopePrompt = currentTitle === "Mixed" 
+        ? "Mixed topics from Title 1, 2, 3, and Title 4 (Art 171-173, 180-184) of RPC Book 2."
+        : `Specifically ${currentTitle}, ${currentChapter} of the Revised Penal Code Philippines.`;
 
-    const result = await callGemini(prompt);
+    const result = await callGemini(`Act as a Law Professor. Generate ONE challenging situational essay question. SCOPE: ${scopePrompt}. Output ONLY the question text.`);
+    
     if (result) {
         qText.innerText = result;
-        document.getElementById('userAnswer').value = "";
         document.getElementById('feedback').style.display = "none";
-        gradeBtn.disabled = false;
-        hintBtn.disabled = false;
-        passBtn.disabled = false;
+        ["gradeBtn", "hintBtn", "passBtn"].forEach(id => document.getElementById(id).disabled = false);
     }
-    genBtn.disabled = false;
+    document.getElementById('genBtn').disabled = false;
 }
 
 async function getHint() {
-    const feedback = document.getElementById('feedback');
-    const qText = document.getElementById('questionText').innerText;
-    feedback.style.display = "block";
-    feedback.innerHTML = "<i>Thinking of a hint...</i>";
-
-    const prompt = `Provide a short, cryptic hint for this legal problem without giving away the answer. Mention only the relevant Article number or a key legal doctrine.
-    QUESTION: ${qText}
-    Output in PLAIN TEXT.`;
-
-    const result = await callGemini(prompt);
-    if (result) feedback.innerText = "HINT: " + result;
+    const q = document.getElementById('questionText').innerText;
+    const fb = document.getElementById('feedback');
+    fb.style.display = "block"; fb.innerText = "Thinking...";
+    const res = await callGemini(`Provide a short legal hint for: ${q}. Mention Article numbers or doctrines. PLAIN TEXT.`);
+    if (res) fb.innerText = "HINT: " + res;
 }
 
 async function showALAC() {
-    if (!confirm("Are you sure you want to see the answer? This will end the current attempt.")) return;
-    const feedback = document.getElementById('feedback');
-    const qText = document.getElementById('questionText').innerText;
-    feedback.style.display = "block";
-    feedback.innerHTML = "<i>Preparing model ALAC response...</i>";
-
-    const prompt = `Provide the perfect ALAC (Answer, Law, Analysis, Conclusion) response for this question. 
-    QUESTION: ${qText}
-    Use PLAIN TEXT only. Use CAPITALIZED HEADINGS.`;
-
-    const result = await callGemini(prompt);
-    if (result) feedback.innerText = "MODEL ANSWER:\n\n" + result;
+    if (!confirm("Show model answer?")) return;
+    const q = document.getElementById('questionText').innerText;
+    const fb = document.getElementById('feedback');
+    fb.style.display = "block"; fb.innerText = "Generating ALAC...";
+    const res = await callGemini(`Provide a perfect ALAC answer for: ${q}. PLAIN TEXT, NO ASTERISKS, ALL CAPS HEADINGS.`);
+    if (res) fb.innerText = "MODEL ANSWER:\n\n" + res;
 }
 
 async function gradeAnswer() {
-    const gradeBtn = document.getElementById('gradeBtn');
-    const feedback = document.getElementById('feedback');
-    const qText = document.getElementById('questionText').innerText;
-    const uAns = document.getElementById('userAnswer').value.trim();
-
-    if (!uAns) { alert("Please type an answer first."); return; }
-
-    gradeBtn.disabled = true;
-    feedback.style.display = "block";
-    feedback.innerHTML = "<span class='loading-spinner'>Evaluating your analysis...</span>";
-
-    const prompt = `Grade this student's bar exam answer.
-    QUESTION: ${qText}
-    STUDENT ANSWER: ${uAns}
-    RULES: Use ALAC method. Output in PLAIN TEXT. NO ASTERISKS.
-    FORMAT:
-    SCORE: X/100
-    LEGAL BASIS:
-    STRENGTHS:
-    WEAKNESSES:
-    ADVICE:`;
-
-    const result = await callGemini(prompt);
-    if (result) feedback.innerText = result;
-    gradeBtn.disabled = false;
+    const ans = document.getElementById('userAnswer').value.trim();
+    if (!ans) { alert("Type an answer first."); return; }
+    const fb = document.getElementById('feedback');
+    fb.style.display = "block"; fb.innerHTML = "<i>Evaluating...</i>";
+    const res = await callGemini(`Grade this bar answer. QUESTION: ${document.getElementById('questionText').innerText} STUDENT ANSWER: ${ans}. Use ALAC. PLAIN TEXT. FORMAT: SCORE, LEGAL BASIS, STRENGTHS, WEAKNESSES, ADVICE.`);
+    if (res) fb.innerText = res;
 }
 </script>
-
 </body>
 </html>
