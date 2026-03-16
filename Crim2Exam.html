@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ADK | RPC Unlimited Grader</title>
+    <style>
+        :root { --primary: #2c3e50; --accent: #2980b9; --bg: #f4f7f6; --text: #333; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); padding: 20px; line-height: 1.6; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--primary); border-bottom: 3px solid var(--accent); padding-bottom: 10px; margin-bottom: 30px; }
+        
+        .setup-box { background: #eef2f3; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #d1d8e0; }
+        input[type="password"] { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; margin-top: 5px; box-sizing: border-box; }
+        
+        .question-area { background: #fff9e6; border-left: 5px solid #f39c12; padding: 20px; border-radius: 8px; margin-bottom: 20px; min-height: 80px; }
+        .question-label { font-weight: bold; color: #d35400; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 5px; display: block; }
+        #questionText { font-size: 1.1rem; font-weight: 500; }
+
+        textarea { width: 100%; height: 200px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; resize: none; font-size: 1rem; margin-bottom: 20px; box-sizing: border-box; }
+        
+        .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        button { padding: 15px; border: none; border-radius: 8px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.3s; }
+        .btn-generate { background: #27ae60; color: white; }
+        .btn-generate:hover { background: #219150; }
+        .btn-grade { background: var(--accent); color: white; }
+        .btn-grade:hover { background: #1c5980; }
+        button:disabled { background: #bdc3c7; cursor: not-allowed; }
+
+        #feedback { margin-top: 30px; padding: 25px; border-radius: 8px; background: #fff; border: 1px solid #eee; display: none; white-space: pre-wrap; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+        .loading-spinner { font-style: italic; color: #7f8c8d; text-align: center; display: block; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>RPC Bar Exam Study Tool</h1>
+
+    <div class="setup-box">
+        <label for="apiKey"><strong>Gemini API Key:</strong></label>
+        <input type="password" id="apiKey" placeholder="Paste your API key here...">
+    </div>
+
+    <div class="question-area">
+        <span class="question-label">Active Problem:</span>
+        <div id="questionText">Click "Generate Question" to start.</div>
+    </div>
+
+    <textarea id="userAnswer" placeholder="Type your ALAC (Answer, Law, Analysis, Conclusion) response here..."></textarea>
+
+    <div class="btn-group">
+        <button id="genBtn" class="btn-generate" onclick="getNewQuestion()">Generate Question</button>
+        <button id="gradeBtn" class="btn-grade" onclick="gradeAnswer()" disabled>Submit for Grading</button>
+    </div>
+
+    <div id="feedback"></div>
+</div>
+
+<script>
+// Use the stable 2026 model ID
+const MODEL = "gemini-3-flash-preview"; 
+
+async function callGemini(promptText) {
+    const key = document.getElementById('apiKey').value.trim();
+    if (!key) { alert("Please enter an API Key first."); return null; }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent?key=${key}`;
+    
+    try {
+        const response = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
+        });
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error.message);
+        return data.candidates[0].content.parts[0].text;
+    } catch (e) {
+        alert("Error: " + e.message);
+        return null;
+    }
+}
+
+async function getNewQuestion() {
+    const genBtn = document.getElementById('genBtn');
+    const qText = document.getElementById('questionText');
+    const gradeBtn = document.getElementById('gradeBtn');
+    
+    genBtn.disabled = true;
+    qText.innerHTML = "<i>Generating a complex legal scenario...</i>";
+    
+    const prompt = `Act as a Law Professor. Generate ONE challenging essay question for the Philippine Bar Exam.
+    SCOPE: Revised Penal Code Book 2.
+    TOPICS: Only Title 1 (National Security), Title 2 (Fundamental Laws), Title 3 (Public Order), or Title 4 (specifically Art 171-173 & Art 180-184).
+    The question should be a situational problem. Do not provide the answer. Output ONLY the question text.`;
+
+    const result = await callGemini(prompt);
+    if (result) {
+        qText.innerText = result;
+        document.getElementById('userAnswer').value = "";
+        document.getElementById('feedback').style.display = "none";
+        gradeBtn.disabled = false;
+    }
+    genBtn.disabled = false;
+}
+
+async function gradeAnswer() {
+    const gradeBtn = document.getElementById('gradeBtn');
+    const feedback = document.getElementById('feedback');
+    const qText = document.getElementById('questionText').innerText;
+    const uAns = document.getElementById('userAnswer').value.trim();
+
+    if (!uAns) { alert("Please type an answer first."); return; }
+
+    gradeBtn.disabled = true;
+    feedback.style.display = "block";
+    feedback.innerHTML = "<span class='loading-spinner'>The Bar Examiner is evaluating your analysis...</span>";
+
+    const prompt = `You are a strict Philippine Bar Examiner. Grade the student's answer based on the provided question.
+    
+    QUESTION: ${qText}
+    STUDENT ANSWER: ${uAns}
+
+    GRADING RULES:
+    1. Use the ALAC method. 
+    2. Check for correct Article citations (RPC Book 2).
+    3. Output in PLAIN TEXT. DO NOT use asterisks (*) for bolding. Use capitalized headings instead.
+    
+    FORMAT:
+    SCORE: X/100
+    LEGAL BASIS: (Cite the correct article)
+    STRENGTHS: (What they got right)
+    WEAKNESSES: (What they missed)
+    ADVICE: (How to improve)`;
+
+    const result = await callGemini(prompt);
+    if (result) {
+        feedback.innerText = result;
+    }
+    gradeBtn.disabled = false;
+}
+</script>
+
+</body>
+</html>
